@@ -1,0 +1,229 @@
+MP3 TAG READER AND EDITOR
+
+1. INTRODUCTION
+
+The MP3 Tag Reader and Editor is a command-line application developed
+using the C programming language. It is used to read and modify metadata
+stored in MP3 audio files.
+
+MP3 metadata contains information about a song, such as its title,
+artist, album, year, genre and comment. This program reads the ID3 tag
+from an MP3 file and displays the available information. It also allows
+the user to update selected metadata fields.
+
+The program works with ID3v2.3 tags.
+
+2. OBJECTIVES
+
+-   To understand file handling in C.
+-   To read binary data from an MP3 file.
+-   To understand the structure of ID3v2.3 tags and frames.
+-   To display MP3 metadata in a readable format.
+-   To modify existing metadata frames.
+-   To practise dynamic memory allocation and command-line argument
+    handling.
+
+3. SOFTWARE REQUIREMENTS
+
+-   Programming language: C
+-   Compiler: GCC
+-   Operating system: Linux or a compatible command-line environment
+-   Input file: MP3 audio file containing an ID3v2.3 tag
+
+4. CONCEPTS USED
+
+4.1 Command-line arguments
+
+The program uses argc and argv in main() to receive commands and
+filenames from the command line.
+
+-   argc represents the number of command-line arguments.
+-   argv is an array containing the argument strings.
+
+4.2 File handling
+
+The program uses fopen(), fread(), fwrite(), fseek(), fclose() and
+rename() to read and update binary MP3 files.
+
+The file is opened in binary mode: - “rb” is used to read the MP3
+file. - “wb” is used to create the temporary output file.
+
+4.3 String handling
+
+Functions such as strcmp(), strcasecmp(), strcpy(), strlen(), strstr()
+and snprintf() are used for comparing, copying and processing strings.
+
+4.4 Dynamic memory allocation
+
+malloc() is used to allocate memory for frame data according to the
+frame size stored in the MP3 file. free() releases the allocated memory.
+
+4.5 ID3v2.3 tag structure
+
+An ID3v2.3 tag begins with a 10-byte header:
+
+-   3 bytes: Identifier (“ID3”)
+-   2 bytes: Major and revision version
+-   1 byte: Flags
+-   4 bytes: Tag size
+
+Each ID3 frame has a 10-byte frame header followed by its data:
+
+-   4 bytes: Frame identifier
+-   4 bytes: Frame size
+-   2 bytes: Frame flags
+-   Remaining bytes: Frame data
+
+The program uses the following frame identifiers:
+
+-   TIT2: Song title
+-   TPE1: Artist name
+-   TALB: Album name
+-   TYER: Year
+-   TCON: Genre
+-   COMM: Comment
+
+5. PROGRAM MODULES
+
+5.1 main()
+
+The main() function checks the command-line arguments and selects the
+required operation.
+
+Available commands:
+
+-   -h: Display the help menu.
+-   -v : View MP3 metadata.
+-   -e : Edit an existing metadata field.
+
+The program checks the supplied filename for the .mp3 extension before
+calling the view() or edit() function.
+
+5.2 help()
+
+The help() function displays the available commands and explains the
+editing options.
+
+5.3 view()
+
+The view() function reads and displays MP3 metadata.
+
+Working:
+
+1.  Opens the given MP3 file in binary read mode.
+2.  Reads the first three bytes and checks whether they contain “ID3”.
+3.  Checks whether the tag version is ID3v2.3.
+4.  Reads the tag size from the ID3 header.
+5.  Reads each frame identifier, frame size and frame flags.
+6.  Allocates memory for the frame data.
+7.  Identifies supported frames such as TIT2, TPE1, TALB, TYER, TCON and
+    COMM.
+8.  Copies the corresponding text into local character arrays.
+9.  Displays the available metadata.
+10. Frees allocated memory and closes the file.
+
+5.4 edit()
+
+The edit() function updates an existing metadata frame.
+
+Working:
+
+1.  Opens the original MP3 file in binary read mode.
+2.  Creates a temporary file named temp.mp3 in binary write mode.
+3.  Checks the requested editing option and selects the corresponding
+    frame ID.
+4.  Reads and validates the ID3 header and version.
+5.  Copies the header information to the temporary file.
+6.  Reads the frames one by one.
+7.  Compares each frame ID with the requested frame ID.
+8.  When the matching frame is found, calculates the new frame size.
+9.  Creates the new frame data using the supplied value.
+10. Writes the updated frame to the temporary file.
+11. Copies all other frames without modification.
+12. Copies the remaining audio data to the temporary file.
+13. Updates the ID3 tag size in the temporary file.
+14. Closes both files and renames the temporary file to the original
+    filename.
+
+If the requested frame is not found, the program removes the temporary
+file and displays an error message.
+
+6. COMMAND-LINE OPTIONS
+
+HELP: ./a.out -h
+
+VIEW: ./a.out -v song.mp3
+
+EDIT SONG TITLE: ./a.out -e -t “New Song Title” song.mp3
+
+EDIT ARTIST: ./a.out -e -a “New Artist” song.mp3
+
+EDIT ALBUM: ./a.out -e -A “New Album” song.mp3
+
+EDIT YEAR: ./a.out -e -y “2026” song.mp3
+
+EDIT GENRE: ./a.out -e -m “Melody” song.mp3
+
+EDIT COMMENT: ./a.out -e -c “New Comment” song.mp3
+
+7. COMPILATION
+
+Compile the source file using GCC:
+
+    gcc main.c -o a.out
+
+Run the program using the commands listed in Section 6.
+
+If the compiler reports that strcasecmp() is undeclared, include the
+appropriate header for the platform, commonly <strings.h> on Linux.
+
+8. EXPECTED OUTPUT
+
+For the help command, the program displays the available view and edit
+options.
+
+For the view command, the program displays a metadata table containing:
+
+    Title
+    Artist
+    Album
+    Year
+    Genre
+    Comment
+
+For a successful edit operation, the program displays:
+
+    MP3 tag updated successfully!
+
+If the file cannot be opened, the ID3 header is invalid, the version is
+unsupported, or the requested frame is missing, the program displays an
+appropriate error message.
+
+9. LIMITATIONS
+
+-   The program supports ID3v2.3 tags only.
+-   The edit function updates an existing frame; it does not create a
+    missing metadata frame.
+-   The program checks the filename extension, but this alone does not
+    guarantee that the file is a valid MP3 file.
+-   Text decoding is handled in a basic way. ID3 text encodings other
+    than the encoding assumed by the program may not display correctly.
+-   The program does not fully handle every possible ID3 frame flag or
+    tag feature.
+-   The temporary filename is fixed as temp.mp3, so simultaneous
+    executions in the same directory may conflict.
+-   Additional error handling and validation would be needed for
+    production use.
+
+10. CONCLUSION
+
+The MP3 Tag Reader and Editor demonstrates how binary file handling,
+command-line arguments, string operations and dynamic memory allocation
+can be used in C. The application reads ID3v2.3 metadata from an MP3
+file and displays selected song information. It can also modify an
+existing metadata frame while copying the remaining frames and audio
+data to a temporary file.
+
+This project provides practical experience in handling structured binary
+data, working with files and implementing a menu-driven command-line
+utility.
